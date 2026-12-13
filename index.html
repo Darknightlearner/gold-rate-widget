@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gold Rate Widget</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #121212;
+      color: #f5f5f5;
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #1e1e1e;
+      border: 1px solid #333;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #2e2e2e;
+      padding-bottom: 8px;
+    }
+    .title { font-size: 16px; font-weight: 700; color: #f5c542; }
+    .date { font-size: 12px; color: #aaa; }
+    .city-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #262626;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .city-name { font-size: 14px; font-weight: 600; color: #fff; }
+    .rates { text-align: right; }
+    .rate-line { font-size: 13px; margin: 2px 0; }
+    .k24 { color: #ffd700; font-weight: 600; }
+    .k22 { color: #e0e0e0; }
+    .footer { font-size: 11px; color: #888; text-align: center; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="title">Gold Rates (10g)</div>
+      <div class="date" id="updated">Loading...</div>
+    </div>
+
+    <div class="city-row">
+      <div class="city-name">Datia (MP)</div>
+      <div class="rates">
+        <div class="rate-line k24">24K: <span id="datia-24k">--</span></div>
+        <div class="rate-line k22">22K: <span id="datia-22k">--</span></div>
+      </div>
+    </div>
+
+    <div class="city-row">
+      <div class="city-name">Jhansi (UP)</div>
+      <div class="rates">
+        <div class="rate-line k24">24K: <span id="jhansi-24k">--</span></div>
+        <div class="rate-line k22">22K: <span id="jhansi-22k">--</span></div>
+      </div>
+    </div>
+
+    <div class="footer">Indicative rates • Excl. 3% GST &amp; making</div>
+  </div>
+
+  <script>
+    async function loadRates() {
+      try {
+        const res = await fetch('./data.json?t=' + Date.now());
+        if (!res.ok) throw new Error('No data');
+        const data = await res.json();
+        document.getElementById('updated').textContent = data.updated_at || '--';
+        document.getElementById('datia-24k').textContent = data.datia?.k24 || '--';
+        document.getElementById('datia-22k').textContent = data.datia?.k22 || '--';
+        document.getElementById('jhansi-24k').textContent = data.jhansi?.k24 || '--';
+        document.getElementById('jhansi-22k').textContent = data.jhansi?.k22 || '--';
+      } catch (e) {
+        document.getElementById('updated').textContent = 'Updating soon...';
+      }
+    }
+    loadRates();
+  </script>
+</body>
+</html>
